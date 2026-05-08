@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digmo · Jornadas ao Vivo</title>
+<style>
+:root{--bg:#0f1117;--bg2:#181c27;--bg3:#1e2336;--bord:rgba(255,255,255,0.07);--bord2:rgba(255,255,255,0.13);--txt:#e8eaf0;--txt2:#8b90a7;--txt3:#555c78;--blue:#3b82f6;--bdim:rgba(59,130,246,.15);--green:#22c55e;--gdim:rgba(34,197,94,.13);--amber:#f59e0b;--adim:rgba(245,158,11,.13);--red:#ef4444;--rdim:rgba(239,68,68,.13);--teal:#14b8a6;--tdim:rgba(20,184,166,.13);--gray:#6b7280;--grdim:rgba(107,114,128,.13)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;min-height:100vh}
+.hdr{background:var(--bg2);border-bottom:1px solid var(--bord);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.logo{font-size:15px;font-weight:700}.logo span{color:var(--blue)}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;background:var(--gdim);color:var(--green);padding:3px 10px;border-radius:20px;border:1px solid rgba(34,197,94,.2)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:bl 1.4s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.2}}
+.btn{padding:6px 12px;border-radius:8px;border:1px solid var(--bord2);background:var(--bg3);color:var(--txt);font-size:12px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.06)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.pb{background:var(--bdim);color:var(--blue)}.pg{background:var(--gdim);color:var(--green)}
+.pa{background:var(--adim);color:var(--amber)}.pr{background:var(--rdim);color:var(--red)}
+.pt{background:var(--tdim);color:var(--teal)}.pgr{background:var(--grdim);color:var(--gray)}
+.tabs-nav{display:flex;gap:0;border-bottom:1px solid var(--bord);background:var(--bg2);padding:0 20px}
+.tab-btn{padding:11px 18px;font-size:13px;cursor:pointer;color:var(--txt2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tab-btn:hover{color:var(--txt)}
+.tab-btn.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+.tab-badge{background:var(--bg3);border-radius:10px;padding:1px 7px;font-size:11px;color:var(--txt2)}
+.tab-content{display:none}.tab-content.on{display:block}
+/* LIVE LAYOUT */
+.live-layout{display:flex;height:calc(100vh - 100px)}
+.sidebar{width:280px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--bord);overflow-y:auto;display:flex;flex-direction:column}
+.sb-head{padding:10px 14px;border-bottom:1px solid var(--bord);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.sb-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--txt2)}
+.sb-count{font-size:11px;background:var(--bg3);padding:2px 8px;border-radius:10px;color:var(--txt2)}
+.sb-search{padding:8px 12px;border-bottom:1px solid var(--bord);flex-shrink:0}
+.sb-search input{width:100%;background:var(--bg3);border:1px solid var(--bord2);color:var(--txt);border-radius:8px;padding:7px 10px;font-size:13px;outline:none}
+.sb-tabs{display:flex;border-bottom:1px solid var(--bord);flex-shrink:0}
+.sb-tab{flex:1;padding:8px;text-align:center;font-size:11px;cursor:pointer;color:var(--txt2);border-bottom:2px solid transparent}
+.sb-tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+.driver-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--bord);transition:.15s}
+.driver-item:hover,.driver-item.active{background:var(--bg3)}
+.driver-item.active{border-left:3px solid var(--blue)}
+.di-name{font-size:13px;font-weight:500;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.di-sub{font-size:11px;color:var(--txt2);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.di-time{font-size:11px;margin-top:2px}
+.main{flex:1;overflow-y:auto;padding:16px 20px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.metric{background:var(--bg2);border:1px solid var(--bord);border-radius:10px;padding:14px}
+.ml{font-size:10px;color:var(--txt2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.mv{font-size:24px;font-weight:700;line-height:1}
+.ms{font-size:11px;color:var(--txt3);margin-top:2px}
+.det-card{background:var(--bg2);border:1px solid var(--bord);border-radius:10px;padding:16px;margin-bottom:14px}
+.det-name{font-size:18px;font-weight:600;margin-bottom:2px}
+.det-sub{font-size:12px;color:var(--txt2);margin-bottom:12px}
+.det-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.det-item .dk{font-size:10px;color:var(--txt3);margin-bottom:2px}
+.det-item .dv{font-size:13px;font-weight:500}
+.jbar{background:var(--bord);border-radius:4px;height:6px;overflow:hidden;margin-top:8px}
+.jbar-fill{height:6px;border-radius:4px;transition:width .5s}
+.sec-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--txt2);margin-bottom:10px}
+.tl-visual{background:var(--bg2);border:1px solid var(--bord);border-radius:10px;padding:14px;margin-bottom:14px}
+.tl-track{position:relative;height:30px;background:var(--bg3);border-radius:5px;overflow:hidden}
+.tl-seg{position:absolute;top:0;height:100%;cursor:pointer;transition:opacity .15s}
+.tl-seg:hover{opacity:.75}
+.tl-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.tl-leg-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--txt2)}
+.tl-leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.tl-track-label{font-size:10px;color:var(--txt2);margin-bottom:3px}
+.tbl-wrap{background:var(--bg2);border:1px solid var(--bord);border-radius:10px;overflow:hidden;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+thead th{padding:8px 12px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--txt2);border-bottom:1px solid var(--bord);text-align:left;background:var(--bg3)}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--bord);font-size:12px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg3)}
+.gap-row{padding:4px 14px;text-align:center;font-size:10px;border-bottom:1px solid var(--bord)}
+.rank-wrap{background:var(--bg2);border:1px solid var(--bord);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bord)}
+.rank-row:last-child{border-bottom:none}
+.rank-row:hover{background:var(--bg3)}
+.rank-num{font-size:12px;font-weight:700;color:var(--txt3);min-width:22px}
+.rank-info{flex:1;min-width:0}
+.rank-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-sub{font-size:10px;color:var(--txt2);margin-top:1px}
+.rank-bar-wrap{width:80px;height:4px;background:var(--bord);border-radius:2px;overflow:hidden}
+.rank-bar{height:4px;border-radius:2px}
+.rank-val{font-size:12px;font-weight:600;white-space:nowrap;min-width:50px;text-align:right}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.hist-layout{padding:16px 20px}
+.hist-filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.hist-filters input,.hist-filters select{background:var(--bg2);border:1px solid var(--bord2);color:var(--txt);border-radius:8px;padding:6px 10px;font-size:13px;outline:none}
+.tooltip{position:fixed;background:var(--bg3);border:1px solid var(--bord2);border-radius:8px;padding:10px 14px;font-size:11px;pointer-events:none;z-index:1000;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:150px}
+.tt-title{font-weight:600;margin-bottom:4px}
+.tt-row{display:flex;justify-content:space-between;gap:16px;color:var(--txt2);margin-top:2px}
+.tt-row .tv{color:var(--txt)}
+.empty-sel{display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;color:var(--txt3);gap:8px;font-size:13px}
+@media(max-width:700px){.live-layout{flex-direction:column}.sidebar{width:100%;height:200px}.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="logo">Digmo <span>· Jornadas</span></div>
+    <div class="live" id="live-badge"><div class="dot" id="live-dot"></div><span id="live-txt">Conectando...</span></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt2)">
+    <span>↻ <b id="cd">5:00</b></span>
+    <button class="btn" onclick="refresh()">Atualizar</button>
+  </div>
+</div>
+
+<div class="tabs-nav">
+  <div class="tab-btn on" onclick="switchTab('vivo',this)">● Ao Vivo <span class="tab-badge" id="badge-vivo">0</span></div>
+  <div class="tab-btn" onclick="switchTab('caminhoes',this)">🚛 Caminhões <span class="tab-badge" id="badge-cam">0</span></div>
+  <div class="tab-btn" onclick="switchTab('comp',this)">▲ Comparativos</div>
+  <div class="tab-btn" onclick="switchTab('hist',this)">■ Histórico</div>
+</div>
+
+<!-- AO VIVO -->
+<div class="tab-content on" id="tab-vivo">
+  <div class="live-layout">
+    <div class="sidebar">
+      <div class="sb-head"><span class="sb-title">Em jornada</span><span class="sb-count" id="sb-count">0</span></div>
+      <div class="sb-search"><input id="sb-search" placeholder="Buscar motorista..." oninput="renderSidebar()"/></div>
+      <div id="sb-list" style="flex:1;overflow-y:auto"></div>
+    </div>
+    <div class="main">
+      <div id="alert-bar" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#fca5a5;border-radius:8px;padding:8px 14px;font-size:12px;margin-bottom:14px;display:none">Servidor offline.</div>
+      <div class="metrics">
+        <div class="metric"><div class="ml">Em jornada</div><div class="mv" id="m0" style="color:var(--blue)">—</div><div class="ms">motoristas</div></div>
+        <div class="metric"><div class="ml">Macros hoje</div><div class="mv" id="m1">—</div></div>
+        <div class="metric"><div class="ml">Hora extra</div><div class="mv" id="m2" style="color:var(--red)">—</div></div>
+        <div class="metric"><div class="ml">Com refeição</div><div class="mv" id="m3" style="color:var(--green)">—</div></div>
+        <div class="metric"><div class="ml">Sem refeição</div><div class="mv" id="m4" style="color:var(--amber)">—</div></div>
+      </div>
+      <div id="det-area"><div class="empty-sel"><div style="font-size:40px;opacity:.3">👤</div><div>Selecione um motorista</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CAMINHOES -->
+<div class="tab-content" id="tab-caminhoes">
+  <div class="live-layout">
+    <div class="sidebar">
+      <div class="sb-head"><span class="sb-title">Caminhões</span><span class="sb-count" id="cam-count">0</span></div>
+      <div class="sb-search"><input id="cam-search" placeholder="Buscar placa..." oninput="renderCamSidebar()"/></div>
+      <div id="cam-list" style="flex:1;overflow-y:auto"></div>
+    </div>
+    <div class="main">
+      <div id="cam-area"><div class="empty-sel"><div style="font-size:40px;opacity:.3">🚛</div><div>Selecione um caminhão</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARATIVOS -->
+<div class="tab-content" id="tab-comp">
+  <div style="padding:16px 20px" id="comp-area">
+    <div class="empty-sel"><div style="font-size:40px;opacity:.3">▲</div><div>Carregando comparativos...</div></div>
+  </div>
+</div>
+
+<!-- HISTORICO -->
+<div class="tab-content" id="tab-hist">
+  <div class="hist-layout">
+    <div class="hist-filters">
+      <input type="date" id="h-de"/>
+      <input type="date" id="h-ate"/>
+      <input type="text" id="h-mot" placeholder="Motorista..." style="width:160px" oninput="loadHist()"/>
+      <button class="btn" onclick="loadHist()">Filtrar</button>
+      <span id="hist-count" style="font-size:12px;color:var(--txt2)"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Motorista</th><th>Placa</th><th>Início</th><th>Fim</th><th>Duração</th><th>Direção</th><th>Refeição</th><th>Status</th></tr></thead>
+        <tbody id="hist-body"><tr><td colspan="8" style="padding:30px;text-align:center;color:var(--txt3)">Selecione um período</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+var API = location.hostname === 'localhost' || location.hostname === '' ? 'http://localhost:8766/api' : '/api';
+var drivers=[], placasData=[], selId=null, selPlaca=null, metData={}, countdown=300, curTab='vivo';
+
+function pad(n){return String(n).padStart(2,'0');}
+function fmtMin(m){if(!m||m<=0)return'—';var h=Math.floor(m/60),mn=m%60;return h>0?h+'h '+pad(mn)+'m':mn+'m';}
+function fmtMs(ms){return fmtMin(Math.round((ms||0)/60000));}
+function fmtDt(s){if(!s)return'—';try{var d=new Date(s.replace(' ','T'));return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());}catch(e){return s;}}
+function elapsed(s){return s?Math.max(0,Date.now()-new Date(s.replace(' ','T')).getTime()):0;}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+(function(){document.getElementById('h-de').value=today();document.getElementById('h-ate').value=today();})();
+
+function setLive(ok){
+  var d=document.getElementById('live-dot'),t=document.getElementById('live-txt');
+  if(ok){d.style.background='var(--green)';d.style.animation='bl 1.4s infinite';t.textContent='Ao vivo';}
+  else{d.style.background='var(--red)';d.style.animation='none';t.textContent='Offline';}
+  document.getElementById('alert-bar').style.display=ok?'none':'block';
+}
+
+function loadAll(){
+  Promise.all([
+    fetch(API+'/motoristas').then(function(r){return r.json();}),
+    fetch(API+'/metricas').then(function(r){return r.json();}),
+    fetch(API+'/placas').then(function(r){return r.json();})
+  ]).then(function(res){
+    drivers=res[0]; metData=res[1]; placasData=res[2];
+    setLive(true);
+    document.getElementById('m0').textContent=drivers.length;
+    document.getElementById('m1').textContent=metData.macros_hoje||0;
+    document.getElementById('m2').textContent=metData.hora_extra||0;
+    document.getElementById('m3').textContent=metData.com_ref||0;
+    document.getElementById('m4').textContent=metData.sem_ref||0;
+    document.getElementById('badge-vivo').textContent=drivers.length;
+    document.getElementById('badge-cam').textContent=placasData.length;
+    renderSidebar();
+    renderCamSidebar();
+    if(curTab==='comp') renderComp();
+    if(selId) loadDetail(selId);
+    if(selPlaca) renderCamDetail(selPlaca);
+  }).catch(function(){setLive(false);});
+}
+
+function renderSidebar(){
+  var q=(document.getElementById('sb-search').value||'').toLowerCase();
+  var list=drivers.filter(function(d){return !q||(d.driver_name||'').toLowerCase().indexOf(q)>-1||(d.placa||'').toLowerCase().indexOf(q)>-1;});
+  list.sort(function(a,b){return elapsed(b.jornada_inicio_real||b.jornada_inicio)-elapsed(a.jornada_inicio_real||a.jornada_inicio);});
+  document.getElementById('sb-count').textContent=list.length;
+  var html='';
+  list.forEach(function(d){
+    var ms=elapsed(d.jornada_inicio_real||d.jornada_inicio);
+    var over=ms>8*3600000,crit=ms>10*3600000;
+    var cor=crit?'var(--red)':over?'var(--amber)':'var(--txt3)';
+    var tag=crit?'<span class="pill pr">CRÍTICO</span>':over?'<span class="pill pa">EXTRA</span>':'';
+    html+='<div class="driver-item'+(selId===d.driver_id?' active':'')+'" onclick="selectMot(\''+esc(d.driver_id)+'\')">';
+    html+='<div class="di-name">'+esc(d.driver_name)+'</div>';
+    html+='<div class="di-sub"><span style="color:var(--blue)">'+esc(d.placa||d.frota||'—')+'</span>';
+    html+='<span class="pill p'+(d.macro_atual?'b':'gr')+'">'+esc(d.macro_atual||'—')+'</span></div>';
+    html+='<div class="di-time" style="color:'+cor+'">⏱ '+fmtMs(ms*1)+' '+tag+'</div></div>';
+  });
+  document.getElementById('sb-list').innerHTML=html||'<div style="padding:20px;text-align:center;color:var(--txt3);font-size:12px">Nenhum motorista</div>';
+}
+
+function selectMot(id){
+  selId=id; renderSidebar(); loadDetail(id);
+}
+
+function loadDetail(id){
+  fetch(API+'/motorista?id='+encodeURIComponent(id)).then(function(r){return r.json();}).then(function(data){renderDetail(data);}).catch(function(e){console.error(e);});
+}
+
+function renderDetail(data){
+  var d=data.estado||{}, j=data.jornada||{};
+  var periodos=(data.periodos||[]).slice().sort(function(a,b){return new Date(a.inicio)-new Date(b.inicio);});
+  var ms=elapsed(j.inicio||d.jornada_inicio);
+  var over=ms>8*3600000,crit=ms>10*3600000;
+  var pct8=Math.min(100,ms/(8*3600000)*100);
+  var barColor=crit?'linear-gradient(90deg,var(--amber),var(--red))':over?'linear-gradient(90deg,var(--blue),var(--amber))':'linear-gradient(90deg,var(--blue),var(--teal))';
+  var badge=crit?'<span class="pill pr">🚨 CRÍTICO</span>':over?'<span class="pill pa">⚠️ Hora extra</span>':'<span class="pill pg">Normal</span>';
+
+  // Resumo macros
+  var resumo={};
+  periodos.forEach(function(p){
+    if(!resumo[p.macro])resumo[p.macro]={count:0,dur_ms:0};
+    resumo[p.macro].count++;
+    resumo[p.macro].dur_ms+=(p.duracao_ms||0);
+  });
+  if(d.macro_atual&&d.macro_inicio){
+    if(!resumo[d.macro_atual])resumo[d.macro_atual]={count:0,dur_ms:0};
+    resumo[d.macro_atual].dur_ms+=elapsed(d.macro_inicio);
+    resumo[d.macro_atual].count++;
+  }
+  var totalMs=Object.keys(resumo).reduce(function(s,k){return s+resumo[k].dur_ms;},0)||1;
+
+  var html='';
+  if(crit||over){
+    html+='<div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fcd34d;border-radius:8px;padding:8px 14px;margin-bottom:12px;font-size:12px">';
+    html+='⚠️ '+(crit?'Acima de 10h! Ação necessária.':'Próximo do limite de 10h.')+' Tempo: <b>'+fmtMs(ms)+'</b></div>';
+  }
+
+  html+='<div class="det-card">';
+  html+='<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:8px">';
+  html+='<div><div class="det-name">'+esc(d.driver_name)+'</div>';
+  html+='<div class="det-sub">CPF: '+esc(d.cpf||'—')+' · <span class="pill pb">'+esc(d.placa||d.frota||'—')+'</span></div></div>';
+  html+='<div>'+badge+'</div></div>';
+  html+='<div class="det-grid">';
+  html+='<div class="det-item"><div class="dk">Início</div><div class="dv">'+fmtDt(j.inicio||d.jornada_inicio)+'</div></div>';
+  html+='<div class="det-item"><div class="dk">Tempo decorrido</div><div class="dv" style="color:'+(crit?'var(--red)':over?'var(--amber)':'var(--txt)')+'">'+fmtMs(ms)+'</div></div>';
+  html+='<div class="det-item"><div class="dk">Macro atual desde</div><div class="dv">'+fmtDt(d.macro_inicio)+'</div></div>';
+  html+='<div class="det-item"><div class="dk">Local atual</div><div class="dv" style="font-size:11px">'+esc(d.local_atual||'—')+'</div></div>';
+  if(j.ref_inicio){html+='<div class="det-item"><div class="dk">Refeição início</div><div class="dv">'+fmtDt(j.ref_inicio)+'</div></div>';}
+  if(j.ref_ms){html+='<div class="det-item"><div class="dk">Tempo refeição</div><div class="dv" style="color:var(--amber)">'+fmtMs(j.ref_ms)+'</div></div>';}
+  html+='<div class="det-item"><div class="dk">Velocidade</div><div class="dv">'+esc(d.speed||0)+' km/h</div></div>';
+  html+='<div class="det-item"><div class="dk">Combustível</div><div class="dv">'+esc(d.fuel||0)+'%</div></div>';
+  html+='</div>';
+  html+='<div class="jbar"><div class="jbar-fill" style="width:'+pct8+'%;background:'+barColor+'"></div></div>';
+  html+='<div style="display:flex;gap:12px;margin-top:5px;font-size:10px;color:var(--txt3)">';
+  html+='<span>Normal 0–8h</span><span style="color:var(--amber)">Alerta 8–10h</span><span style="color:var(--red)">Crítico 10h+</span></div></div>';
+
+  // Resumo por macro
+  html+='<div class="sec-title">Resumo por macro</div>';
+  html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px">';
+  var macroKeys=Object.keys(resumo).sort(function(a,b){return resumo[b].dur_ms-resumo[a].dur_ms;});
+  macroKeys.forEach(function(macro){
+    var v=resumo[macro];
+    var pct=Math.round(v.dur_ms/totalMs*100);
+    html+='<div style="background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:10px 12px">';
+    html+='<div style="font-size:11px;color:var(--txt2);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(macro)+'">'+esc(macro)+'</div>';
+    html+='<div style="font-size:16px;font-weight:600;color:var(--blue)">'+fmtMs(v.dur_ms)+'</div>';
+    html+='<div style="font-size:10px;color:var(--txt3)">'+v.count+' período'+(v.count!==1?'s':'')+' · '+pct+'%</div></div>';
+  });
+  html+='</div>';
+
+  // Timeline
+  html+=buildTL(periodos, d, j);
+
+  document.getElementById('det-area').innerHTML=html;
+}
+
+function buildTL(periodos, estado, jornada){
+  var all=[];
+  periodos.forEach(function(p){all.push(new Date(p.inicio).getTime());if(p.fim)all.push(new Date(p.fim).getTime());});
+  if(estado&&estado.macro_inicio)all.push(new Date(estado.macro_inicio.replace(' ','T')).getTime());
+  if(!all.length)return'<div style="color:var(--txt3);font-size:12px;padding:10px">Sem períodos registrados</div>';
+  var lo=Math.floor(Math.min.apply(null,all)/3600000)*3600000;
+  var hi=Math.ceil(Math.max.apply(null,all.concat([Date.now()]))/3600000)*3600000;
+  var span=hi-lo;
+  function pct(v){return ((v-lo)/span*100).toFixed(2)+'%';}
+  function ww(s,e){return (Math.max(0,Math.min(hi,e)-Math.max(lo,s))/span*100).toFixed(2)+'%';}
+  function hhmm(ts){var d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());}
+
+  var ticks='';
+  for(var h=lo;h<=hi;h+=3600000){ticks+='<span style="position:absolute;left:'+pct(h)+';transform:translateX(-50%);font-size:9px;color:var(--txt3)">'+hhmm(h)+'</span>';}
+  var tickLines='';
+  for(var h=lo;h<=hi;h+=3600000){tickLines+='<div style="position:absolute;left:'+pct(h)+';top:0;bottom:0;width:1px;background:var(--bord);z-index:0"></div>';}
+
+  var COLORS={'DESCARGA':'#14b8a6','EM DESCARGA':'#14b8a6','AGUARDANDO DESCARGA':'#a78bfa',
+    'AGUARDANDO PESAGEM':'#f59e0b','INICIO DE VIAGEM VAZIO':'#3b82f6','INÍCIO DE VIAGEM VAZIO':'#3b82f6',
+    'REINICIO DE VIAGEM VAZIO':'#3b82f6','INICIO DE VIAGEM CARREGADO':'#22c55e','INÍCIO DE VIAGEM CARREGADO':'#22c55e',
+    'REFEICAO':'#f59e0b','REFEIÇÃO':'#f59e0b','MANUTENÇÃO':'#ef4444','FIM DE JORNADA':'#6b7280'};
+  function macroColor(m){return COLORS[(m||'').toUpperCase()]||'#4b5563';}
+
+  var segs='';
+  periodos.forEach(function(p){
+    var s=new Date(p.inicio).getTime();
+    var e=p.fim?new Date(p.fim).getTime():Date.now();
+    var dur=p.duracao_ms||Math.round((e-s)/60000);
+    segs+='<div class="tl-seg" style="left:'+pct(s)+';width:'+ww(s,e)+';background:'+macroColor(p.macro)+';z-index:2"';
+    segs+=' data-l="'+esc(p.macro)+'" data-d="'+fmtMs(dur)+'" data-n="'+esc(estado.driver_name||'')+'"';
+    segs+=' onmousemove="showTip(event,this)" onmouseleave="hideTip()"></div>';
+  });
+  if(estado&&estado.macro_atual&&estado.macro_inicio){
+    var s=new Date(estado.macro_inicio.replace(' ','T')).getTime();
+    var e=Date.now();
+    var dur=Math.round((e-s)/60000);
+    segs+='<div class="tl-seg" style="left:'+pct(s)+';width:'+ww(s,e)+';background:'+macroColor(estado.macro_atual)+';z-index:3;animation:bl 2s infinite"';
+    segs+=' data-l="'+esc(estado.macro_atual)+' (atual)" data-d="'+fmtMs(dur)+'" data-n="'+esc(estado.driver_name||'')+'"';
+    segs+=' onmousemove="showTip(event,this)" onmouseleave="hideTip()"></div>';
+  }
+  if(jornada&&jornada.ref_inicio){
+    var rs=new Date(jornada.ref_inicio.replace(' ','T')).getTime();
+    var re=jornada.ref_fim?new Date(jornada.ref_fim.replace(' ','T')).getTime():Date.now();
+    segs+='<div class="tl-seg" style="left:'+pct(rs)+';width:'+ww(rs,re)+';background:#f59e0b;z-index:4;border-top:2px solid #fff2"';
+    segs+=' data-l="Refeição" data-d="'+fmtMs(jornada.ref_ms||0)+'" data-n="'+esc(estado.driver_name||'')+'"';
+    segs+=' onmousemove="showTip(event,this)" onmouseleave="hideTip()"></div>';
+  }
+
+  var html='<div class="sec-title">Linha do tempo</div>';
+  html+='<div class="tl-visual">';
+  html+='<div style="position:relative;height:18px;margin-bottom:6px">'+ticks+'</div>';
+  html+='<div class="tl-track">'+tickLines+segs+'</div>';
+  html+='<div class="tl-leg">';
+  html+='<div class="tl-leg-item"><div class="tl-leg-dot" style="background:#3b82f6"></div>Vazio</div>';
+  html+='<div class="tl-leg-item"><div class="tl-leg-dot" style="background:#22c55e"></div>Carregado</div>';
+  html+='<div class="tl-leg-item"><div class="tl-leg-dot" style="background:#14b8a6"></div>Descarga</div>';
+  html+='<div class="tl-leg-item"><div class="tl-leg-dot" style="background:#f59e0b"></div>Aguardando/Refeição</div>';
+  html+='<div class="tl-leg-item"><div class="tl-leg-dot" style="background:#a78bfa"></div>Pesagem</div>';
+  html+='</div></div>';
+
+  // Tabela de períodos
+  html+='<div class="sec-title">Períodos registrados</div>';
+  html+='<div class="tbl-wrap"><table>';
+  html+='<thead><tr><th>Início → Fim</th><th>Macro</th><th>Duração</th><th>Local</th></tr></thead><tbody>';
+  periodos.slice().reverse().forEach(function(p){
+    var dur=p.duracao_ms||0;
+    var ativo=!p.fim;
+    html+='<tr'+(ativo?' style="background:rgba(59,130,246,.05)"':'')+'>'; 
+    html+='<td style="font-size:11px;color:var(--txt2)">'+fmtDt(p.inicio)+(p.fim?' → '+fmtDt(p.fim):' → <span style="color:var(--blue)">agora</span>')+'</td>';
+    html+='<td><span class="pill pb" style="background:'+macroColor(p.macro)+'22;color:'+macroColor(p.macro)+'">'+esc(p.macro)+'</span></td>';
+    html+='<td style="font-size:11px;color:'+(ativo?'var(--blue)':'var(--txt2)')+'">'+fmtMs(ativo?elapsed(p.inicio):dur)+'</td>';
+    html+='<td style="font-size:11px;color:var(--txt3)">'+esc((p.local||'').split(',')[0]||'—')+'</td></tr>';
+  });
+  html+='</tbody></table></div>';
+  return html;
+}
+
+// CAMINHOES
+function renderCamSidebar(){
+  var q=(document.getElementById('cam-search').value||'').toLowerCase();
+  var list=placasData.filter(function(p){return !q||p.placa.toLowerCase().indexOf(q)>-1;});
+  document.getElementById('cam-count').textContent=list.length;
+  var html='';
+  list.forEach(function(p){
+    var ocMs=p.ocioso_ms||0;
+    var periodoMs=p.fim_operacao&&p.ini_operacao?
+      (new Date(p.fim_operacao.replace(' ','T'))-new Date(p.ini_operacao.replace(' ','T'))):0;
+    html+='<div class="driver-item'+(selPlaca===p.placa?' active':'')+'" onclick="selectCam(\''+esc(p.placa)+'\')">';
+    html+='<div class="di-name">🚛 '+esc(p.placa)+'</div>';
+    html+='<div class="di-sub"><span style="color:var(--txt2)">'+(p.turnos||0)+' turno'+(p.turnos!==1?'s':'')+'</span>';
+    if(ocMs>0)html+='<span style="color:var(--amber)">⏸ '+fmtMs(ocMs)+'</span>';
+    html+='</div>';
+    html+='<div class="di-time" style="color:var(--txt3)">⏱ '+fmtMs(periodoMs/60000)+'</div></div>';
+  });
+  document.getElementById('cam-list').innerHTML=html||'<div style="padding:20px;text-align:center;color:var(--txt3);font-size:12px">Nenhum caminhão</div>';
+}
+
+function selectCam(placa){
+  selPlaca=placa; renderCamSidebar(); renderCamDetail(placa);
+}
+
+function renderCamDetail(placa){
+  var p=null;
+  for(var i=0;i<placasData.length;i++){if(placasData[i].placa===placa){p=placasData[i];break;}}
+  if(!p){document.getElementById('cam-area').innerHTML='<div class="empty-sel">Caminhão não encontrado</div>';return;}
+  var turnos=p.turnos_detail||[];
+  var ocMs=p.ocioso_ms||0;
+  var periodoMs=0;
+  if(p.fim_operacao&&p.ini_operacao){
+    try{periodoMs=(new Date(p.fim_operacao.replace(' ','T'))-new Date(p.ini_operacao.replace(' ','T')))/60000;}catch(e){}
+  }
+
+  // Build timeline for this truck (all turnos)
+  var tlHtml=buildCamTL(turnos,placa);
+
+  // Turnos table
+  var turnosHtml='';
+  turnos.forEach(function(t,i){
+    var prev=turnos[i-1];
+    var gapHtml='';
+    if(prev&&prev.fim){
+      try{
+        var gap=(new Date(t.inicio.replace(' ','T'))-new Date(prev.fim.replace(' ','T')))/60000;
+        if(Math.abs(gap)<=10)gapHtml='<tr><td colspan="7" class="gap-row" style="color:var(--green);background:rgba(34,197,94,.05)">⇅ Troca contínua ('+Math.round(gap)+' min)</td></tr>';
+        else if(gap>10)gapHtml='<tr><td colspan="7" class="gap-row" style="color:var(--amber);background:var(--adim)">⏸ Tempo ocioso: '+fmtMin(Math.round(gap))+'</td></tr>';
+        else gapHtml='<tr><td colspan="7" class="gap-row" style="color:var(--red);background:var(--rdim)">⚠ Sobreposição: '+fmtMin(Math.abs(Math.round(gap)))+'</td></tr>';
+      }catch(e){}
+    }
+    var durMs=t.duracao_ms||0;
+    var over=durMs>8*3600000,crit=durMs>10*3600000;
+    var badge=crit?'<span class="pill pr">CRÍTICO</span>':over?'<span class="pill pa">EXTRA</span>':'<span class="pill pg">Normal</span>';
+    var ativo=t.status==='Em andamento';
+    turnosHtml+=gapHtml+'<tr'+(ativo?' style="background:rgba(59,130,246,.05)"':'')+'>'; 
+    turnosHtml+='<td style="color:var(--txt3);font-size:11px">'+(i+1)+'</td>';
+    turnosHtml+='<td><div style="font-size:12px;font-weight:500">'+esc(t.driver_name||'—')+'</div><div style="font-size:10px;color:var(--txt3)">'+esc(t.cpf||'')+'</div></td>';
+    turnosHtml+='<td style="font-size:11px;color:var(--txt2)">'+fmtDt(t.inicio)+'</td>';
+    turnosHtml+='<td style="font-size:11px;color:var(--txt2)">'+(t.fim?fmtDt(t.fim):'<span style="color:var(--blue)">Em andamento</span>')+'</td>';
+    turnosHtml+='<td style="font-size:11px">'+fmtMs(durMs/60000)+'</td>';
+    turnosHtml+='<td style="font-size:11px;color:var(--amber)">'+(t.ref_ms?fmtMs(t.ref_ms/60000):'—')+'</td>';
+    turnosHtml+='<td>'+badge+'</td></tr>';
+  });
+
+  var html='<div class="det-card">';
+  html+='<div class="det-name">🚛 '+esc(placa)+'</div>';
+  html+='<div class="det-sub">'+turnos.length+' turno'+(turnos.length!==1?'s':'')+' hoje · '+fmtDt(p.ini_operacao)+' → '+(p.fim_operacao?fmtDt(p.fim_operacao):'em andamento')+'</div>';
+  html+='<div class="det-grid">';
+  html+='<div class="det-item"><div class="dk">Período total</div><div class="dv">'+fmtMin(Math.round(periodoMs))+'</div></div>';
+  html+='<div class="det-item"><div class="dk">Turnos</div><div class="dv">'+turnos.length+'</div></div>';
+  html+='<div class="det-item"><div class="dk">Tempo ocioso</div><div class="dv" style="color:'+(ocMs>3600000?'var(--red)':ocMs>600000?'var(--amber)':'var(--txt)')+'">'+fmtMs(ocMs/60000)+'</div></div>';
+  html+='<div class="det-item"><div class="dk">Total direção</div><div class="dv">'+fmtMs((p.dir_ms||0)/60000)+'</div></div>';
+  html+='<div class="det-item"><div class="dk">Total refeição</div><div class="dv" style="color:var(--amber)">'+fmtMs((p.ref_ms||0)/60000)+'</div></div>';
+  html+='</div></div>';
+  html+=tlHtml;
+  html+='<div class="sec-title">Turnos</div>';
+  html+='<div class="tbl-wrap"><table>';
+  html+='<thead><tr><th>#</th><th>Motorista</th><th>Início</th><th>Fim</th><th>Total</th><th>Refeição</th><th>Status</th></tr></thead>';
+  html+='<tbody>'+turnosHtml+'</tbody></table></div>';
+  document.getElementById('cam-area').innerHTML=html;
+}
+
+function buildCamTL(turnos,placa){
+  if(!turnos.length)return'';
+  var allTs=[];
+  turnos.forEach(function(t){
+    allTs.push(new Date(t.inicio.replace(' ','T')).getTime());
+    if(t.fim)allTs.push(new Date(t.fim.replace(' ','T')).getTime());
+  });
+  var lo=Math.floor(Math.min.apply(null,allTs)/3600000)*3600000;
+  var hi=Math.ceil(Math.max.apply(null,allTs.concat([Date.now()]))/3600000)*3600000;
+  var span=hi-lo;
+  function pct(v){return ((v-lo)/span*100).toFixed(2)+'%';}
+  function ww(s,e){return (Math.max(0,Math.min(hi,e)-Math.max(lo,s))/span*100).toFixed(2)+'%';}
+  function hhmm(ts){var d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());}
+
+  var ticks='';
+  for(var h=lo;h<=hi;h+=3600000){ticks+='<span style="position:absolute;left:'+pct(h)+';transform:translateX(-50%);font-size:9px;color:var(--txt3)">'+hhmm(h)+'</span>';}
+  var tickLines='';
+  for(var h=lo;h<=hi;h+=3600000){tickLines+='<div style="position:absolute;left:'+pct(h)+';top:0;bottom:0;width:1px;background:var(--bord);z-index:0"></div>';}
+
+  var COLORS=['#3b82f6','#22c55e','#f59e0b','#a78bfa','#14b8a6','#ef4444','#ec4899'];
+  var tracks='';
+  turnos.forEach(function(t,i){
+    var s=new Date(t.inicio.replace(' ','T')).getTime();
+    var e=t.fim?new Date(t.fim.replace(' ','T')).getTime():Date.now();
+    var cor=COLORS[i%COLORS.length];
+    var label='<div class="tl-track-label">'+esc(t.driver_name||'—')+'</div>';
+    var seg='<div class="tl-seg" style="left:'+pct(s)+';width:'+ww(s,e)+';background:'+cor+';z-index:2"';
+    seg+=' data-l="'+esc(t.driver_name||'')+'" data-d="'+fmtMs((t.duracao_ms||0)/60000)+'" data-n="'+esc(placa)+'"';
+    seg+=' onmousemove="showTip(event,this)" onmouseleave="hideTip()"></div>';
+    // Refeição
+    var refSeg='';
+    if(t.ref_inicio){
+      var rs=new Date(t.ref_inicio.replace(' ','T')).getTime();
+      var re=t.ref_fim?new Date(t.ref_fim.replace(' ','T')).getTime():Date.now();
+      refSeg='<div class="tl-seg" style="left:'+pct(rs)+';width:'+ww(rs,re)+';background:#f59e0b;z-index:3;border-top:2px solid #fff2"';
+      refSeg+=' data-l="Refeição - '+esc(t.driver_name||'')+'" data-d="'+fmtMs((t.ref_ms||0)/60000)+'" data-n="'+esc(placa)+'"';
+      refSeg+=' onmousemove="showTip(event,this)" onmouseleave="hideTip()"></div>';
+    }
+    // Gap indicator
+    if(i>0){
+      var prev=turnos[i-1];
+      if(prev.fim){
+        try{
+          var gapS=new Date(prev.fim.replace(' ','T')).getTime();
+          var gapE=s;
+          if(gapE>gapS+60000){
+            seg+='<div style="position:absolute;left:'+pct(gapS)+';width:'+ww(gapS,gapE)+';top:0;height:100%;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(245,158,11,.2) 4px,rgba(245,158,11,.2) 8px);z-index:1"></div>';
+          }
+        }catch(e){}
+      }
+    }
+    tracks+=label+'<div class="tl-track">'+tickLines+seg+refSeg+'</div><div style="margin-bottom:4px"></div>';
+  });
+
+  return '<div class="sec-title">Linha do tempo — '+esc(placa)+'</div><div class="tl-visual"><div style="position:relative;height:18px;margin-bottom:6px">'+ticks+'</div>'+tracks+'<div class="tl-leg"><div class="tl-leg-item"><div class="tl-leg-dot" style="background:#3b82f6"></div>1° Motorista</div><div class="tl-leg-item"><div class="tl-leg-dot" style="background:#22c55e"></div>2° Motorista</div><div class="tl-leg-item"><div class="tl-leg-dot" style="background:#f59e0b"></div>Refeição</div><div class="tl-leg-item" style="display:flex;align-items:center;gap:4px"><div style="width:20px;height:10px;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(245,158,11,.4) 4px,rgba(245,158,11,.4) 8px);border-radius:2px"></div>Ocioso</div></div></div>';
+}
+
+// COMPARATIVOS
+function renderComp(){
+  fetch(API+'/metricas').then(function(r){return r.json();}).then(function(me){
+    var html='<div class="metrics">';
+    html+='<div class="metric"><div class="ml">Ativos hoje</div><div class="mv" style="color:var(--blue)">'+me.ativos+'</div></div>';
+    html+='<div class="metric"><div class="ml">Hora extra</div><div class="mv" style="color:var(--red)">'+me.hora_extra+'</div></div>';
+    html+='<div class="metric"><div class="ml">Com refeição</div><div class="mv" style="color:var(--green)">'+me.com_ref+'</div></div>';
+    html+='<div class="metric"><div class="ml">Sem refeição</div><div class="mv" style="color:var(--amber)">'+me.sem_ref+'</div></div>';
+    html+='<div class="metric"><div class="ml">Macros hoje</div><div class="mv">'+me.macros_hoje+'</div></div>';
+    html+='</div>';
+    html+='<div class="two-col">';
+
+    // Ranking tempo jornada
+    var sorted=drivers.slice().sort(function(a,b){return elapsed(b.jornada_inicio_real||b.jornada_inicio)-elapsed(a.jornada_inicio_real||a.jornada_inicio);});
+    var maxMs=sorted.length?elapsed(sorted[0].jornada_inicio_real||sorted[0].jornada_inicio):1;
+    html+='<div><div class="sec-title">⏱ Maior tempo em jornada</div><div class="rank-wrap">';
+    sorted.slice(0,10).forEach(function(d,i){
+      var ms=elapsed(d.jornada_inicio_real||d.jornada_inicio);
+      var cor=ms>10*3600000?'var(--red)':ms>8*3600000?'var(--amber)':'var(--blue)';
+      var pct=Math.round(ms/maxMs*100);
+      html+='<div class="rank-row"><div class="rank-num">'+(i+1)+'</div>';
+      html+='<div class="rank-info"><div class="rank-name">'+esc(d.driver_name)+'</div>';
+      html+='<div class="rank-sub">'+esc(d.placa||d.frota||'—')+'</div></div>';
+      html+='<div class="rank-bar-wrap"><div class="rank-bar" style="width:'+pct+'%;background:'+cor+'"></div></div>';
+      html+='<div class="rank-val" style="color:'+cor+'">'+fmtMs(ms/60000)+'</div></div>';
+    });
+    html+='</div></div>';
+
+    // Ranking ocioso por caminhao
+    var ociosos=placasData.filter(function(p){return p.ocioso_ms>0;}).sort(function(a,b){return b.ocioso_ms-a.ocioso_ms;});
+    var maxOci=ociosos.length?ociosos[0].ocioso_ms:1;
+    html+='<div><div class="sec-title">😴 Maior tempo ocioso por caminhão</div><div class="rank-wrap">';
+    if(!ociosos.length){html+='<div style="padding:20px;text-align:center;color:var(--txt3);font-size:12px">Nenhum tempo ocioso</div>';}
+    ociosos.slice(0,10).forEach(function(p,i){
+      var cor=p.ocioso_ms>3600000?'var(--red)':p.ocioso_ms>1800000?'var(--amber)':'var(--txt2)';
+      var pct=Math.round(p.ocioso_ms/maxOci*100);
+      html+='<div class="rank-row"><div class="rank-num">'+(i+1)+'</div>';
+      html+='<div class="rank-info"><div class="rank-name">🚛 '+esc(p.placa)+'</div>';
+      html+='<div class="rank-sub">'+p.turnos+' turnos</div></div>';
+      html+='<div class="rank-bar-wrap"><div class="rank-bar" style="width:'+pct+'%;background:'+cor+'"></div></div>';
+      html+='<div class="rank-val" style="color:'+cor+'">'+fmtMs(p.ocioso_ms/60000)+'</div></div>';
+    });
+    html+='</div></div></div>';
+
+    // Refeicao
+    html+='<div class="two-col">';
+    var comRef=drivers.filter(function(d){return d.ref_inicio;}).sort(function(a,b){return (b.ref_ms||0)-(a.ref_ms||0);});
+    html+='<div><div class="sec-title">🍽️ Maior tempo de refeição</div><div class="rank-wrap">';
+    if(!comRef.length){html+='<div style="padding:20px;text-align:center;color:var(--txt3);font-size:12px">Nenhuma refeição registrada</div>';}
+    comRef.slice(0,10).forEach(function(d,i){
+      var ref=d.ref_ms||0;
+      var cor=ref>3600000?'var(--red)':ref>1800000?'var(--amber)':'var(--green)';
+      html+='<div class="rank-row"><div class="rank-num">'+(i+1)+'</div>';
+      html+='<div class="rank-info"><div class="rank-name">'+esc(d.driver_name)+'</div>';
+      html+='<div class="rank-sub">'+esc(d.placa||d.frota||'—')+'</div></div>';
+      html+='<div class="rank-val" style="color:'+cor+'">'+fmtMs(ref/60000)+'</div></div>';
+    });
+    html+='</div></div>';
+
+    var semRef=drivers.filter(function(d){return !d.ref_inicio;});
+    html+='<div><div class="sec-title">⚠️ Sem refeição ('+semRef.length+')</div><div class="rank-wrap">';
+    if(!semRef.length){html+='<div style="padding:20px;text-align:center;color:var(--green);font-size:12px">Todos fizeram refeição ✓</div>';}
+    semRef.slice(0,10).forEach(function(d,i){
+      var ms=elapsed(d.jornada_inicio_real||d.jornada_inicio);
+      html+='<div class="rank-row"><div class="rank-num">'+(i+1)+'</div>';
+      html+='<div class="rank-info"><div class="rank-name">'+esc(d.driver_name)+'</div>';
+      html+='<div class="rank-sub">'+esc(d.placa||d.frota||'—')+' · '+fmtMs(ms/60000)+'</div></div>';
+      html+='<div class="rank-val" style="color:var(--amber)">sem registro</div></div>';
+    });
+    if(semRef.length>10)html+='<div style="padding:8px 14px;text-align:center;font-size:10px;color:var(--txt3)">+'+(semRef.length-10)+' motoristas</div>';
+    html+='</div></div></div>';
+
+    // Macros ranking
+    var macros=me.macros||[];
+    var totalM=macros.reduce(function(s,m){return s+m.n;},0)||1;
+    html+='<div class="sec-title">📊 Distribuição de macros hoje</div>';
+    html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:14px">';
+    macros.slice(0,12).forEach(function(m){
+      html+='<div style="background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px">';
+      html+='<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(m.macro)+'">'+esc(m.macro)+'</div>';
+      html+='<div style="font-size:10px;color:var(--txt2);margin-top:1px">'+Math.round(m.n/totalM*100)+'% · '+m.n+' ocorrências</div></div>';
+      html+='<div style="font-size:18px;font-weight:700;color:var(--blue)">'+m.n+'</div></div>';
+    });
+    html+='</div>';
+
+    document.getElementById('comp-area').innerHTML=html;
+  }).catch(function(e){document.getElementById('comp-area').innerHTML='<div style="padding:40px;text-align:center;color:var(--txt3)">Erro ao carregar</div>';});
+}
+
+// HISTORICO
+function loadHist(){
+  var de=document.getElementById('h-de').value;
+  var ate=document.getElementById('h-ate').value;
+  var mot=encodeURIComponent(document.getElementById('h-mot').value||'');
+  fetch(API+'/historico?de='+de+'&ate='+ate+'&motorista='+mot).then(function(r){return r.json();}).then(function(data){
+    document.getElementById('hist-count').textContent=data.length+' jornada'+(data.length!==1?'s':'');
+    var html=data.map(function(j){
+      var sc={'Normal':'pg','Hora extra':'pa','Em andamento':'pb','Encerrada':'pgr'};
+      var dur=j.duracao_ms||0;
+      return '<tr><td style="font-weight:500">'+esc(j.driver_name)+'</td>';
+      html+='<td>'+esc(j.placa||'—')+'</td>';
+      html+='<td>'+fmtDt(j.inicio)+'</td>';
+      html+='<td>'+(j.fim?fmtDt(j.fim):'<span style="color:var(--blue)">Em andamento</span>')+'</td>';
+      html+='<td>'+fmtMs(dur/60000)+'</td>';
+      html+='<td>'+fmtMs((j.dir_ms||0)/60000)+'</td>';
+      html+='<td style="color:var(--amber)">'+fmtMs((j.ref_ms||0)/60000)+'</td>';
+      html+='<td><span class="pill '+(sc[j.status]||'pgr')+'">'+esc(j.status)+'</span></td></tr>';
+    }).join('');
+    document.getElementById('hist-body').innerHTML=html||'<tr><td colspan="8" style="padding:30px;text-align:center;color:var(--txt3)">Nenhuma jornada encontrada</td></tr>';
+  }).catch(function(){});
+}
+
+function switchTab(name,el){
+  curTab=name;
+  document.querySelectorAll('.tab-btn').forEach(function(t){t.classList.remove('on');});
+  el.classList.add('on');
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('on');});
+  document.getElementById('tab-'+name).classList.add('on');
+  if(name==='comp')renderComp();
+  if(name==='hist')loadHist();
+}
+
+var tipEl=document.getElementById('tooltip');
+function showTip(e,el){
+  tipEl.innerHTML='<div class="tt-title">'+el.getAttribute('data-l')+'</div><div class="tt-row"><span>Duração</span><span class="tv">'+el.getAttribute('data-d')+'</span></div><div class="tt-row"><span>Motorista</span><span class="tv">'+el.getAttribute('data-n')+'</span></div>';
+  tipEl.style.display='block';
+  tipEl.style.left=(e.clientX+12)+'px';tipEl.style.top=(e.clientY-10)+'px';
+}
+function hideTip(){tipEl.style.display='none';}
+document.addEventListener('mousemove',function(e){
+  if(tipEl.style.display==='block'){tipEl.style.left=(e.clientX+12)+'px';tipEl.style.top=(e.clientY-10)+'px';}
+});
+
+function refresh(){countdown=300;loadAll();}
+setInterval(function(){
+  countdown--;
+  var el=document.getElementById('cd');
+  if(el)el.textContent=Math.floor(countdown/60)+':'+pad(countdown%60);
+  if(countdown<=0){countdown=300;loadAll();}
+},1000);
+setInterval(function(){renderSidebar();renderCamSidebar();},15000);
+loadAll();
+</script>
+</body>
+</html>
